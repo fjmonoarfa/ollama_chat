@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+ollama_chat_rust/.env
+ollama_chat_rust/target/
+ollama_chat_rust/data/
+.DS_Store
+Thumbs.db

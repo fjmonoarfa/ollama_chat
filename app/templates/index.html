@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="ollama-host" content="{{ ollama_base_url }}">
+  <meta name="default-model" content="{{ default_model }}">
+  <title>Gemini · Ollama Chat</title>
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Collapsible Gemini-style Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Riwayat obrolan">
+      <div class="sidebar-top">
+        <button id="sidebar-toggle-btn" class="icon-btn" type="button" title="Buka/Tutup menu samping" aria-label="Buka/Tutup menu samping" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <button id="sidebar-search-focus-btn" class="icon-btn sidebar-hide-collapsed" type="button" title="Cari obrolan (Ctrl+K)" aria-label="Cari obrolan">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="new-chat-btn" type="button" title="Obrolan baru (Ctrl+Shift+O)">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="sidebar-hide-collapsed">Obrolan baru</span>
+        </button>
+      </div>
+
+      <div class="sidebar-search-wrap sidebar-hide-collapsed">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="history-search-input" class="history-search-input" type="search" placeholder="Cari riwayat obrolan..." autocomplete="off" aria-label="Cari riwayat obrolan">
+      </div>
+
+      <nav id="history-list" class="history-list sidebar-hide-collapsed" aria-label="Daftar percakapan">
+        <div class="history-empty">Memuat riwayat...</div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="health-status-btn" class="sidebar-footer-btn status-pill" type="button" title="Status server Ollama">
+          <span id="health-dot" class="status-dot status-checking"></span>
+          <span class="sidebar-hide-collapsed status-text-group">
+            <span id="health-label" class="status-label">Memeriksa Ollama...</span>
+            <span class="status-host">{{ ollama_base_url }}</span>
+          </span>
+        </button>
+
+        <button id="open-settings-btn" class="sidebar-footer-btn" type="button" title="Pengaturan">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="sidebar-hide-collapsed">Pengaturan</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" title="Buka menu" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="model-selector-wrap">
+            <button id="model-picker-btn" class="model-picker-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="brand-mark">
+                <svg class="gemini-sparkle" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sparkle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#4285f4"></stop>
+                      <stop offset="52%" stop-color="#9b72cb"></stop>
+                      <stop offset="100%" stop-color="#d96570"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path fill="url(#sparkle-grad)" d="M14 2C14.8 9.2 18.8 13.2 26 14C18.8 14.8 14.8 18.8 14 26C13.2 18.8 9.2 14.8 2 14C9.2 13.2 13.2 9.2 14 2Z"></path>
+                </svg>
+                <span class="brand-title">Gemini</span>
+              </span>
+              <span class="model-divider">·</span>
+              <span id="selected-model-label" class="selected-model-label">Memuat model...</span>
+              <span id="selected-model-badge" class="pill-badge pill-thinking" hidden>Reasoning</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="model-popover" class="model-popover" role="listbox" hidden>
+              <div class="popover-header">
+                <div>
+                  <div class="popover-title">Pilih Model Ollama</div>
+                  <div class="popover-subtitle">Host: {{ ollama_base_url }}</div>
+                </div>
+                <button id="refresh-models-btn" class="icon-btn-sm" type="button" title="Segarkan daftar model" aria-label="Segarkan daftar model">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                </button>
+              </div>
+              <div id="model-list" class="model-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="temp-chat-btn" class="topbar-pill-btn" type="button" title="Obrolan sementara tidak disimpan ke riwayat" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke-dasharray="3 2"></path>
+            </svg>
+            <span class="btn-label">Sementara</span>
+          </button>
+
+          <button id="theme-toggle-btn" class="icon-btn" type="button" title="Ganti tema Gelap / Terang" aria-label="Ganti tema Gelap atau Terang">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <line x1="12" y1="2" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+              <line x1="2" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="22" y2="12"></line>
+              <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+              <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Temporary Mode Banner -->
+      <div id="temp-mode-banner" class="temp-mode-banner" hidden>
+        <span>Mode <strong>Obrolan Sementara</strong> aktif — percakapan ini tidak disimpan ke riwayat lokal.</span>
+        <button id="exit-temp-mode-btn" class="text-link-btn" type="button">Keluar</button>
+      </div>
+
+      <!-- Scrollable Conversation Area -->
+      <section id="chat-scroll" class="chat-scroll" aria-live="polite">
+        <div class="chat-container">
+          <!-- Gemini Welcome Hero -->
+          <div id="welcome-hero" class="welcome-hero">
+            <div class="hero-sparkle-wrap">
+              <svg class="hero-sparkle" viewBox="0 0 28 28" width="44" height="44" aria-hidden="true">
+                <path fill="url(#sparkle-grad)" d="M14 2C14.8 9.2 18.8 13.2 26 14C18.8 14.8 14.8 18.8 14 26C13.2 18.8 9.2 14.8 2 14C9.2 13.2 13.2 9.2 14 2Z"></path>
+              </svg>
+            </div>
+            <h1 class="hero-greeting">Halo, ada yang bisa saya bantu?</h1>
+            <p id="hero-model-subtitle" class="hero-subtitle">Terhubung ke model reasoning Ollama lokal di {{ ollama_base_url }}</p>
+
+            <div id="suggestion-grid" class="suggestion-grid">
+              <button class="suggestion-card" type="button" data-prompt="Bantu saya menyelesaikan masalah logika ini langkah demi langkah: Ada 3 kotak berlabel Apel, Jeruk, dan Campuran, tetapi SEMUA label salah. Jika kamu hanya boleh mengambil satu buah dari satu kotak, bagaimana cara melabeli ketiganya dengan benar?">
+                <span class="suggestion-title">Penalaran &amp; Logika</span>
+                <span class="suggestion-desc">Uji blok berpikir TwIL dengan teka-teki logika formal</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Buatkan fungsi Python modern dengan type hints untuk membaca file CSV besar secara streaming (generator) sambil menghitung ringkasan statistik per kategori.">
+                <span class="suggestion-title">Coding &amp; Arsitektur</span>
+                <span class="suggestion-desc">Tulis kode Python bersih dengan syntax highlighting</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Jelaskan algoritma Dijkstra secara intuitif, tampilkan tabel langkah iterasinya pada contoh graf kecil, lalu sertakan analisis kompleksitas waktu.">
+                <span class="suggestion-title">Matematika &amp; Algoritma</span>
+                <span class="suggestion-desc">Penjelasan mendalam disertai tabel &amp; contoh konkret</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Bandingkan kelebihan dan kekurangan arsitektur Monolit Modular vs Microservices untuk tim kecil dalam bentuk tabel Markdown yang ringkas.">
+                <span class="suggestion-title">Analisis &amp; Ringkasan</span>
+                <span class="suggestion-desc">Bandingkan konsep teknis dalam tabel terstruktur</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Message Thread -->
+          <div id="message-list" class="message-list" hidden></div>
+        </div>
+      </section>
+
+      <button id="scroll-bottom-btn" class="scroll-bottom-btn" type="button" title="Ke pesan terbaru" aria-label="Ke pesan terbaru" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+      </button>
+
+      <!-- Floating Gemini Pill Composer -->
+      <footer class="composer-region">
+        <div class="composer-container">
+          <div id="vision-warning-banner" class="inline-warning" hidden>
+            Model yang dipilih saat ini belum mendukung analisis gambar (vision). Lampiran gambar mungkin diabaikan oleh model.
+          </div>
+
+          <div id="attachment-strip" class="attachment-strip" hidden></div>
+
+          <div id="composer-box" class="composer-box">
+            <div class="textarea-grow-wrap" id="textarea-grow-wrap" data-replicated-value="">
+              <textarea
+                id="prompt-input"
+                class="prompt-input"
+                rows="1"
+                placeholder="Tanya apa saja pada Ollama..."
+                aria-label="Tulis pesan untuk asisten AI"
+              ></textarea>
+            </div>
+
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <input
+                  id="file-input"
+                  type="file"
+                  multiple
+                  accept=".txt,.md,.py,.js,.ts,.json,.csv,.tsv,.html,.css,.sql,.yaml,.yml,.xml,.log,.sh,.ps1,.toml,.ini,.png,.jpg,.jpeg,.webp,.gif"
+                  hidden
+                >
+                <button id="attach-btn" class="composer-icon-btn" type="button" title="Lampirkan file teks/kode atau gambar" aria-label="Lampirkan file">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+
+                <button id="think-toggle-btn" class="think-toggle-pill is-active" type="button" title="Aktifkan/Nonaktifkan blok proses berpikir" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+                  </svg>
+                  <span>Berpikir</span>
+                </button>
+              </div>
+
+              <div class="composer-tools-right">
+                <span class="composer-hint">Enter kirim · Shift+Enter baris baru</span>
+                <button id="send-stop-btn" class="send-stop-btn" type="button" title="Kirim pesan" aria-label="Kirim pesan" disabled>
+                  <svg class="icon-send" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                    <path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a1 1 0 0 0-1.39 1.07L3 10.5l10 1.5-10 1.5-.99 5.83a1 1 0 0 0 1.39 1.07z"></path>
+                  </svg>
+                  <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="composer-disclaimer">
+            Model dijalankan secara lokal melalui Ollama ({{ ollama_base_url }}). Verifikasi kembali informasi penting.
+          </p>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Sidebar Item Context Menu -->
+  <div id="chat-context-menu" class="context-menu" role="menu" hidden>
+    <button class="context-menu-item" type="button" data-action="pin">Sematkan</button>
+    <button class="context-menu-item" type="button" data-action="rename">Ganti nama</button>
+    <button class="context-menu-item" type="button" data-action="export-md">Ekspor Markdown (.md)</button>
+    <button class="context-menu-item" type="button" data-action="export-json">Ekspor JSON (.json)</button>
+    <div class="context-menu-divider"></div>
+    <button class="context-menu-item danger" type="button" data-action="delete">Hapus obrolan</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Pengaturan</h2>
+        <button id="close-settings-btn" class="icon-btn" type="button" aria-label="Tutup pengaturan">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <section class="settings-section">
+          <div class="section-head">
+            <h3>Server Ollama</h3>
+            <button id="test-connection-btn" class="btn-secondary btn-sm" type="button">Uji Koneksi</button>
+          </div>
+          <div id="settings-server-card" class="server-status-card">
+            <div class="server-row"><span>Host Server</span><code id="settings-host-val">{{ ollama_base_url }}</code></div>
+            <div class="server-row"><span>Status</span><span id="settings-conn-val">Memeriksa...</span></div>
+            <div class="server-row"><span>Versi &amp; Latensi</span><span id="settings-ver-val">—</span></div>
+            <div class="server-row"><span>Aktif di Memori</span><span id="settings-running-val">—</span></div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Instruksi Sistem (System Prompt)</h3>
+          <div class="preset-chips" id="system-presets">
+            <button type="button" class="preset-chip" data-preset="default">Default Ramah</button>
+            <button type="button" class="preset-chip" data-preset="coding">Ahli Coding</button>
+            <button type="button" class="preset-chip" data-preset="reasoning">Penalaran Ketat</button>
+            <button type="button" class="preset-chip" data-preset="concise">Ringkas &amp; Padat</button>
+          </div>
+          <textarea id="setting-system-prompt" class="settings-textarea" rows="4" placeholder="Tulis instruksi khusus untuk asisten AI..."></textarea>
+        </section>
+
+        <section class="settings-section">
+          <h3>Parameter Generasi</h3>
+          <div class="settings-grid">
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Model Default</span>
+              </span>
+              <select id="setting-default-model" class="settings-select"></select>
+            </label>
+
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Context Window (num_ctx)</span>
+                <strong id="val-num-ctx">8192</strong>
+              </span>
+              <select id="setting-num-ctx" class="settings-select">
+                <option value="4096">4.096 token (Hemat VRAM)</option>
+                <option value="8192">8.192 token (Seimbang)</option>
+                <option value="16384">16.384 token</option>
+                <option value="32768">32.768 token</option>
+                <option value="65536">65.536 token (TwIL 128K)</option>
+                <option value="131072">131.072 token (Maksimum TwIL)</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Temperature</span>
+                <strong id="val-temperature">0.70</strong>
+              </span>
+              <input id="setting-temperature" type="range" min="0" max="2" step="0.05" value="0.7">
+            </label>
+
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Top-P</span>
+                <strong id="val-top-p">0.90</strong>
+              </span>
+              <input id="setting-top-p" type="range" min="0.1" max="1" step="0.05" value="0.9">
+            </label>
+
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Top-K</span>
+                <strong id="val-top-k">40</strong>
+              </span>
+              <input id="setting-top-k" type="range" min="1" max="100" step="1" value="40">
+            </label>
+
+            <label class="field-group">
+              <span class="field-label-row">
+                <span>Repeat Penalty</span>
+                <strong id="val-repeat-penalty">1.10</strong>
+              </span>
+              <input id="setting-repeat-penalty" type="range" min="0.8" max="1.5" step="0.05" value="1.1">
+            </label>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="setting-think-default" type="checkbox" checked>
+            <span>Aktifkan mode <strong>Berpikir (Reasoning)</strong> secara bawaan untuk model yang mendukung (seperti TwIL-LM3-Pro &amp; TwIL-8B)</span>
+          </label>
+        </section>
+
+        <section class="settings-section danger-zone">
+          <h3>Data Lokal</h3>
+          <div class="danger-actions">
+            <button id="reset-settings-btn" class="btn-secondary" type="button">Reset Pengaturan Default</button>
+            <button id="clear-history-btn" class="btn-danger" type="button">Hapus Semua Riwayat</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancel-settings-btn" class="btn-secondary" type="button">Batal</button>
+        <button id="save-settings-btn" class="btn-primary" type="button">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename / Confirm Dialog -->
+  <div id="dialog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="dialog-title">Konfirmasi</h2>
+      </div>
+      <div class="modal-body">
+        <p id="dialog-message" class="dialog-message"></p>
+        <input id="dialog-input" class="settings-input" type="text" maxlength="160" hidden>
+      </div>
+      <div class="modal-footer">
+        <button id="dialog-cancel-btn" class="btn-secondary" type="button">Batal</button>
+        <button id="dialog-confirm-btn" class="btn-primary" type="button">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

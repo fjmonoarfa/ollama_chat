@@ -1,0 +1,169 @@
+/* Gemini Material 3 Design Tokens (Dark & Light Themes) */
+
+:root {
+  --font-sans: "Google Sans", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 28px;
+  --radius-full: 9999px;
+
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 68px;
+  --topbar-height: 60px;
+  --content-max-width: 820px;
+
+  --gemini-gradient: linear-gradient(135deg, #4285f4 0%, #9b72cb 50%, #d96570 100%);
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-smooth: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  --bg-page: #131314;
+  --bg-sidebar: #1e1f20;
+  --bg-surface: #1e1f20;
+  --bg-surface-hover: #282a2c;
+  --bg-surface-active: #004a77;
+  --bg-user-bubble: #282a2c;
+  --bg-composer: #1e1f20;
+  --bg-input: #131314;
+  --bg-code: #0e0f10;
+  --bg-code-header: #1d1e20;
+  --bg-thinking: rgba(168, 199, 250, 0.05);
+  --bg-badge-thinking: rgba(155, 114, 203, 0.22);
+  --bg-badge-loaded: rgba(52, 168, 83, 0.18);
+  --bg-warning: rgba(251, 188, 4, 0.14);
+  --bg-danger-soft: rgba(242, 139, 130, 0.15);
+  --bg-backdrop: rgba(0, 0, 0, 0.6);
+
+  --text-primary: #e3e3e3;
+  --text-secondary: #c4c7c5;
+  --text-muted: #8e918f;
+  --text-accent: #a8c7fa;
+  --text-thinking: #d7aefb;
+  --text-success: #81c995;
+  --text-warning: #fdd663;
+  --text-danger: #f28b82;
+  --text-on-accent: #062e6f;
+
+  --accent-primary: #a8c7fa;
+  --accent-primary-hover: #d3e3fd;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --shadow-composer: 0 4px 24px rgba(0, 0, 0, 0.35);
+
+  /* Highlight.js Dark Tokens */
+  --hljs-keyword: #c58af9;
+  --hljs-string: #81c995;
+  --hljs-number: #f6aea9;
+  --hljs-comment: #7b8085;
+  --hljs-title: #8ab4f8;
+  --hljs-attr: #fdd663;
+  --hljs-meta: #78d9ec;
+}
+
+:root[data-theme="light"] {
+  --bg-page: #ffffff;
+  --bg-sidebar: #f0f4f9;
+  --bg-surface: #f0f4f9;
+  --bg-surface-hover: #e2e8f0;
+  --bg-surface-active: #d3e3fd;
+  --bg-user-bubble: #e9eef6;
+  --bg-composer: #f0f4f9;
+  --bg-input: #ffffff;
+  --bg-code: #f6f8fa;
+  --bg-code-header: #eaeef2;
+  --bg-thinking: rgba(11, 87, 208, 0.04);
+  --bg-badge-thinking: rgba(123, 31, 162, 0.11);
+  --bg-badge-loaded: rgba(24, 128, 56, 0.12);
+  --bg-warning: rgba(234, 134, 0, 0.12);
+  --bg-danger-soft: rgba(179, 38, 30, 0.1);
+  --bg-backdrop: rgba(15, 23, 42, 0.35);
+
+  --text-primary: #1f1f1f;
+  --text-secondary: #444746;
+  --text-muted: #747775;
+  --text-accent: #0b57d0;
+  --text-thinking: #6a1b9a;
+  --text-success: #137333;
+  --text-warning: #b06000;
+  --text-danger: #b3261e;
+  --text-on-accent: #ffffff;
+
+  --accent-primary: #0b57d0;
+  --accent-primary-hover: #0842a0;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --shadow-composer: 0 2px 14px rgba(0, 0, 0, 0.08);
+
+  /* Highlight.js Light Tokens */
+  --hljs-keyword: #8916b8;
+  --hljs-string: #137333;
+  --hljs-number: #c5221f;
+  --hljs-comment: #6a737d;
+  --hljs-title: #0b57d0;
+  --hljs-attr: #9a5700;
+  --hljs-meta: #007b83;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+
+.sr-copy-fallback {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+}
